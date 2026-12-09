@@ -31,7 +31,9 @@ def get_context(context):
 	dashboard = frappe.get_doc("Custom User Dashboard", name)
 	if not dashboard.can_view():
 		if frappe.session.user == "Guest":
-			raise frappe.Redirect("/login?redirect-to=" + frappe.utils.quoted(frappe.request.full_path))
+			# frappe.Redirect takes a status code, not a URL; the location goes in redirect_location.
+			frappe.flags.redirect_location = "/login?redirect-to=" + frappe.utils.quoted(frappe.request.full_path)
+			raise frappe.Redirect(302)
 		frappe.throw(_("You are not allowed to view this dashboard"), frappe.PermissionError)
 
 	context.no_cache = 1
