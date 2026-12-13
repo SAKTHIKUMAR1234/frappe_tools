@@ -137,6 +137,8 @@ class TestProviders(UnitTestCase):
 			self.assertEqual(body["output_config"]["format"]["type"], "json_schema")
 			self.assertEqual(body["messages"][0]["content"][1]["source"]["media_type"], "image/png")
 			self.assertEqual(body["max_tokens"], 16000)
+			self.assertNotIn("temperature", body)  # current Claude models refuse it
+			self.assertEqual(body["system"][-1]["cache_control"], {"type": "ephemeral"})
 			if auth == "Setup Token":
 				self.assertIn("oauth-2025-04-20", headers["anthropic-beta"])
 				self.assertIn("Claude Code", body["system"][1]["text"])
