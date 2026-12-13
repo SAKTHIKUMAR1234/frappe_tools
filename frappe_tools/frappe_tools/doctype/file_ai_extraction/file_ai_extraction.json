@@ -1,0 +1,233 @@
+{
+ "actions": [],
+ "autoname": "field:file",
+ "creation": "2026-12-13 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "file",
+  "attached_to_doctype",
+  "attached_to_name",
+  "column_break_file",
+  "status",
+  "content_hash",
+  "extracted_on",
+  "attempts",
+  "result_section",
+  "document_type",
+  "language",
+  "page_quality",
+  "fields_count",
+  "column_break_result",
+  "summary",
+  "error",
+  "extraction_section",
+  "extraction",
+  "model_section",
+  "model",
+  "prompt_version",
+  "latency_ms",
+  "column_break_usage",
+  "input_tokens",
+  "output_tokens",
+  "cache_read_tokens",
+  "cost_usd"
+ ],
+ "fields": [
+  {
+   "fieldname": "file",
+   "fieldtype": "Link",
+   "label": "File",
+   "read_only": 1,
+   "options": "File",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "attached_to_doctype",
+   "fieldtype": "Link",
+   "label": "Attached To DocType",
+   "read_only": 1,
+   "options": "DocType",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "attached_to_name",
+   "fieldtype": "Dynamic Link",
+   "label": "Attached To Name",
+   "read_only": 1,
+   "options": "attached_to_doctype"
+  },
+  {
+   "fieldname": "column_break_file",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "read_only": 1,
+   "options": "Queued\nExtracting\nDone\nFailed",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "content_hash",
+   "fieldtype": "Data",
+   "label": "Content Hash",
+   "read_only": 1,
+   "description": "Hash of the file content that was extracted."
+  },
+  {
+   "fieldname": "extracted_on",
+   "fieldtype": "Datetime",
+   "label": "Extracted On",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "attempts",
+   "fieldtype": "Int",
+   "label": "Attempts",
+   "read_only": 1
+  },
+  {
+   "fieldname": "result_section",
+   "fieldtype": "Section Break",
+   "label": "Result"
+  },
+  {
+   "fieldname": "document_type",
+   "fieldtype": "Data",
+   "label": "Document Type",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "language",
+   "fieldtype": "Data",
+   "label": "Language",
+   "read_only": 1
+  },
+  {
+   "fieldname": "page_quality",
+   "fieldtype": "Data",
+   "label": "Page Quality",
+   "read_only": 1
+  },
+  {
+   "fieldname": "fields_count",
+   "fieldtype": "Int",
+   "label": "Fields Count",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_result",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "summary",
+   "fieldtype": "JSON",
+   "label": "Summary",
+   "read_only": 1
+  },
+  {
+   "fieldname": "error",
+   "fieldtype": "Small Text",
+   "label": "Error",
+   "read_only": 1
+  },
+  {
+   "fieldname": "extraction_section",
+   "fieldtype": "Section Break",
+   "label": "Extraction",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "extraction",
+   "fieldtype": "JSON",
+   "label": "Extraction",
+   "read_only": 1,
+   "description": "The full model output."
+  },
+  {
+   "fieldname": "model_section",
+   "fieldtype": "Section Break",
+   "label": "Model and Usage",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "model",
+   "fieldtype": "Data",
+   "label": "Model",
+   "read_only": 1
+  },
+  {
+   "fieldname": "prompt_version",
+   "fieldtype": "Data",
+   "label": "Prompt Version",
+   "read_only": 1,
+   "description": "Short hash of the prompt text."
+  },
+  {
+   "fieldname": "latency_ms",
+   "fieldtype": "Int",
+   "label": "Latency (ms)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_usage",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "input_tokens",
+   "fieldtype": "Int",
+   "label": "Input Tokens",
+   "read_only": 1
+  },
+  {
+   "fieldname": "output_tokens",
+   "fieldtype": "Int",
+   "label": "Output Tokens",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cache_read_tokens",
+   "fieldtype": "Int",
+   "label": "Cache Read Tokens",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cost_usd",
+   "fieldtype": "Float",
+   "label": "Cost (USD)",
+   "read_only": 1,
+   "precision": "6"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-13 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Frappe Tools",
+ "name": "File AI Extraction",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "export": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "file",
+ "track_changes": 1
+}

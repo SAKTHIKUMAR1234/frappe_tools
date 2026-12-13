@@ -14,9 +14,11 @@ FIELDS = [
 		"insert_after": "ai_page_error"},
 	{"fieldname": "ai_page_attempts", "fieldtype": "Int", "label": "AI Page Attempts", "default": "0",
 		"insert_after": "ai_page_error_on"},
+	{"fieldname": "ai_extraction", "fieldtype": "Link", "label": "AI Extraction", "options": "File AI Extraction",
+		"no_copy": 1, "insert_after": "ai_page_attempts"},
 ]
 
 
 def create_file_fields() -> None:
-	"""Create the read-only AI page data fields on File."""
+	"""Create the read-only AI page data and AI extraction fields on File."""
 	create_custom_fields({"File": [{**field, "read_only": 1} for field in FIELDS]}, update=True)
