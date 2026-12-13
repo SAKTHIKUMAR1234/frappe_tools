@@ -92,6 +92,13 @@ class TestFileAIExtraction(UnitTestCase):
 		image = Image.open(BytesIO(b64decode(call.kwargs["images"][0].split(",", 1)[1])))
 		self.assertEqual((image.format, image.size), ("JPEG", (2048, 683)))
 
+	def test_file_of_a_deleted_document_is_extracted(self):
+		file = self.attach()
+		frappe.db.delete("ToDo", self.todo.name)
+
+		self.assertEqual(ai_extraction.extract_file(file.name), file.name)
+		self.assertEqual(frappe.db.get_value(DOCTYPE, file.name, "status"), "Done")
+
 	def test_same_content_and_prompt_is_not_extracted_again(self):
 		file = self.attach()
 		ai_extraction.extract_file(file.name)
