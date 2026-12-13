@@ -87,7 +87,9 @@ def mark_status(file, status: str):
 		extraction = frappe.get_doc({
 			"doctype": DOCTYPE, "file": file.name, "status": status,
 			"attached_to_doctype": file.attached_to_doctype, "attached_to_name": file.attached_to_name,
-		}).insert(ignore_permissions=True)
+		})
+		extraction.flags.ignore_links = True  # the File may point to a deleted document
+		extraction.insert(ignore_permissions=True)
 	frappe.db.set_value("File", file.name, "ai_extraction", extraction.name, update_modified=False)
 	return extraction
 
