@@ -1,6 +1,6 @@
 # Scan AI Guide
 
-This guide covers the PDF preview, the page data on files, the nightly AI categorization, the Scanned Document AI Verifier and the AI history for scans.
+This guide covers the PDF preview, the page data on files, the File AI extraction, the nightly AI categorization, the Scanned Document AI Verifier and the AI history for scans.
 
 ## Requirements
 
@@ -43,6 +43,30 @@ The scheduler runs the job every hour. It reads only the files of scanned docume
 | AI Process Since | Blank | Only scans created on or after this date. |
 
 Read pages now (in the AI group of a Scanned Document) queues the page reading of that scan at once, also for pages with an error. It needs the same permission as Run AI check.
+
+## File AI extraction
+
+A File AI Extraction record keeps the AI reading of one image File. The model gets one common prompt and returns every item on the page with its bounding box as JSON. The record is named after its File, and the File links to it in AI Extraction (AI Data section).
+
+- Image types: jpg, jpeg, png, webp, gif, bmp, tif and tiff. Other files and folders are skipped. heic and heif are read only when the server can open them.
+- The app turns the image upright, converts it to RGB, makes the long side 2048 px or less and sends it as JPEG.
+- The app does not read a File again when its extraction is Done with the same content hash and the same prompt version.
+- When the content of a File changes (for example after Optimize), the app queues a new extraction. A failed queue never stops the File save.
+- When the answer is not a valid JSON object with a `documents` list, the app calls the model once more. Then the status is Failed and the error is saved.
+- Each finished extraction (Done or Failed) is saved as a Version of the record, so you can see what changed between extractions.
+- The response can use up to 32,000 output tokens. The record keeps the model, the tokens, the cost and the time of the call.
+
+| Action | Who | What it does |
+|---|---|---|
+| Reprocess AI Extraction (File form) | System Manager | Queues a new extraction of the File, also when it is Done. |
+| `frappe_tools.file_data.ai_extraction.enqueue_bulk` | System Manager | Queues the oldest image Files that have no extraction. It skips files under 20 KB and Sales Invoice QR code images. Arguments: `limit` (default 1000) and `attached_to_doctype`. |
+| `frappe_tools.file_data.ai_extraction.get_file_extraction` | Users who can read the File | Returns the extraction of the File. The File form shows its status. |
+
+Each File is extracted in its own job on the `long` queue, so the workers of the site run the files in parallel. The same File is not queued twice.
+
+Only a System Manager can open the File AI Extraction list and forms. Nobody can create or delete a record from the desk. When a File is deleted, its extraction is deleted too.
+
+To use this feature, add an AI Task Models row for the task File AI Extraction, for example with a Claude Haiku AI Model. Set Request Timeout in Document Extraction Settings high enough for a long answer.
 
 ## Nightly AI categorization
 
@@ -231,6 +255,7 @@ The background jobs take their prompts from the AI Prompts section of Document E
 | Page Extraction Prompt | Hourly page reading. The model reads each page into page data. |
 | Scan Decision Prompt | Nightly AI categorization. The model selects the layout and the section of each page. |
 | Verifier System Prompt | Scanned Document AI Verifier. |
+| File AI Extraction Prompt | File AI extraction. This prompt holds the full output format; the app adds no schema to it. |
 
 When a field is blank, the app uses the built-in default prompt. The app always adds the output schema and the safety rules after your prompt, so a custom prompt cannot change the shape of the result. The app rejects a result that does not match the schema.
 

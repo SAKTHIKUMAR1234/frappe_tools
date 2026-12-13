@@ -11,7 +11,9 @@ from frappe_tools.ai import accounts
 from frappe_tools.ai.providers import ProviderError, anthropic, codex, error_message, genie, openrouter
 from frappe_tools.utils import llm
 
-TASKS = ("Document Extraction", "Page Classification", "Page Extraction", "Scan Decision", "Verifier")
+TASKS = (
+	"Document Extraction", "Page Classification", "Page Extraction", "Scan Decision", "Verifier", "File AI Extraction",
+)
 PROVIDERS = {"OpenRouter": openrouter, "OpenAI Codex": codex, "Anthropic": anthropic, "Genie": genie}
 BODY_CHUNK_BYTES = 8192
 

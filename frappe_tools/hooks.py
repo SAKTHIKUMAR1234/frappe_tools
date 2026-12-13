@@ -46,6 +46,7 @@ add_to_apps_screen = [
 
 # include js in doctype views
 # doctype_js = {"doctype" : "public/js/doctype.js"}
+doctype_js = {"File": "public/js/file.js"}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -251,7 +252,7 @@ has_permission = {
 # 	"Logging DocType Name": 30  # days to retain logs
 # }
 
-ignore_links_on_delete = ['Scanned Document Detail', 'Document AI Call Log']
+ignore_links_on_delete = ['Scanned Document Detail', 'Document AI Call Log', 'File AI Extraction']
 app_include_js = ["tools_plugin.bundle.js"]
 
 doc_events = {
@@ -264,7 +265,11 @@ doc_events = {
 		"before_insert": "frappe_tools.permissions.ai_bot_guard_write",
 		"before_save": "frappe_tools.permissions.ai_bot_guard_write",
 		"on_trash": "frappe_tools.permissions.ai_bot_guard_write",
-	}
+	},
+	"File": {
+		"on_update": "frappe_tools.file_data.ai_extraction.on_file_update",
+		"on_trash": "frappe_tools.file_data.ai_extraction.on_file_trash",
+	},
 }
 
 scheduler_events = {

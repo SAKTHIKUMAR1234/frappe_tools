@@ -65,12 +65,16 @@ class TestAIPrompts(UnitTestCase):
 
 	def test_load_default_prompts_fills_only_blanks(self):
 		self.set_prompts({"scan_decision_prompt": "Custom decision prompt"})
-		self.assertEqual(settings.load_default_prompts(), ["page_extraction_prompt", "verifier_system_prompt"])
+		self.assertEqual(
+			settings.load_default_prompts(),
+			["page_extraction_prompt", "verifier_system_prompt", "file_ai_extraction_prompt"],
+		)
 
 		doc = frappe.get_single(settings.SETTINGS_DOCTYPE)
 		self.assertEqual(doc.page_extraction_prompt, settings.DEFAULT_PROMPTS["Page Extraction"])
 		self.assertEqual(doc.scan_decision_prompt, "Custom decision prompt")
 		self.assertEqual(doc.verifier_system_prompt, settings.DEFAULT_PROMPTS["Verifier"])
+		self.assertEqual(doc.file_ai_extraction_prompt, settings.DEFAULT_PROMPTS["File AI Extraction"])
 		self.assertEqual(settings.load_default_prompts(), [])
 
 	def test_load_default_prompts_needs_system_manager_and_post(self):

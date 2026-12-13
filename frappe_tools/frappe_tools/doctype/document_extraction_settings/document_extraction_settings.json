@@ -11,6 +11,7 @@
   "page_extraction_prompt",
   "scan_decision_prompt",
   "verifier_system_prompt",
+  "file_ai_extraction_prompt",
   "advanced_section",
   "request_timeout",
   "max_attempts",
@@ -124,12 +125,18 @@
    "fieldname": "verifier_system_prompt",
    "fieldtype": "Long Text",
    "label": "Verifier System Prompt"
+  },
+  {
+   "description": "System prompt to extract every image File into one File AI Extraction. Leave blank to use the built-in default.",
+   "fieldname": "file_ai_extraction_prompt",
+   "fieldtype": "Long Text",
+   "label": "File AI Extraction Prompt"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-10-14 18:00:00.000000",
+ "modified": "2026-12-13 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Frappe Tools",
  "name": "Document Extraction Settings",

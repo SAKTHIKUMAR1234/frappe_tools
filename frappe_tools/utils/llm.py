@@ -136,6 +136,10 @@ def safe_json_loads(text):
 	except (ValueError, TypeError):
 		pass
 
+	leading_object = _decode_leading_object(text)
+	if leading_object is not None:
+		return leading_object
+
 	# Fall back to the first balanced {...} or [...] block.
 	for opener, closer in (("{", "}"), ("[", "]")):
 		start = text.find(opener)
@@ -148,3 +152,14 @@ def safe_json_loads(text):
 			except (ValueError, TypeError):
 				continue
 	return None
+
+
+def _decode_leading_object(text):
+	"""Decode the first JSON object of a text that has prose after it; a list that comes first is left alone."""
+	start = text.find("{")
+	if start == -1 or -1 < text.find("[") < start:
+		return None
+	try:
+		return json.JSONDecoder().raw_decode(text, start)[0]
+	except ValueError:
+		return None

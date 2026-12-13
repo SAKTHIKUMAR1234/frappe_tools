@@ -13,7 +13,7 @@
    "fieldname": "task",
    "fieldtype": "Select",
    "label": "Task",
-   "options": "Document Extraction\nPage Classification\nPage Extraction\nScan Decision\nVerifier",
+   "options": "Document Extraction\nPage Classification\nPage Extraction\nScan Decision\nVerifier\nFile AI Extraction",
    "reqd": 1,
    "in_list_view": 1
   },
