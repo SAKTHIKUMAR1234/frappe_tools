@@ -40,9 +40,11 @@ def build_turn(
 	"""Build one Messages turn; `final` forbids further tool calls."""
 	body = {
 		"model": model,
-		"system": [{"type": "text", "text": system + ("\nReturn only JSON." if options.get("json_mode", True) else "")}],
+		"system": [{
+			"type": "text", "text": system + ("\nReturn only JSON." if options.get("json_mode", True) else ""),
+			"cache_control": {"type": "ephemeral"},
+		}],
 		"messages": list(messages),
-		"temperature": options["temperature"],
 		"max_tokens": options["max_tokens"],
 	}
 	if schema is not None:
