@@ -37,3 +37,8 @@ def permission_query_conditions(user: str | None = None) -> str:
 		f"AND `tabDocument AI Call Log`.reference_name IN (SELECT name FROM `tab{VERIFIER}` "
 		f"WHERE owner = {frappe.db.escape(user)}))"
 	)
+
+
+def on_doctype_update():
+	# Every cancel and delete reads this Dynamic Link's distinct types, then looks up its documents.
+	frappe.db.add_index("Document AI Call Log", ["reference_doctype", "reference_name"])
