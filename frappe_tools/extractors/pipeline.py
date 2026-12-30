@@ -106,8 +106,12 @@ def run(extraction_name):
 		if not images:
 			raise ValueError("No readable page images found for this extraction.")
 
-		result = llm.call_vision(images, SYSTEM_PROMPT, prompt, extraction=doc.name, target_doctype=doc.target_doctype)
-		data = result["data"]
+		requests = [[image] for image in images] if plugin.one_page_per_request else [images]
+		results = [
+			llm.call_vision(request, SYSTEM_PROMPT, prompt, extraction=doc.name, target_doctype=doc.target_doctype)
+			for request in requests
+		]
+		data = merge_pages([r["data"] for r in results], header) if plugin.one_page_per_request else results[0]["data"]
 
 		doc.set("extracted_fields", [])
 		for row in result_to_rows(data, header):
@@ -118,10 +122,10 @@ def run(extraction_name):
 
 		plugin.resolve(ctx, doc)
 
-		usage = result.get("usage") or {}
-		doc.model_used = result.get("model")
-		doc.total_tokens = cint(usage.get("total_tokens"))
-		doc.cost_usd = flt(usage.get("cost"))
+		usages = [result.get("usage") or {} for result in results]
+		doc.model_used = results[0].get("model")
+		doc.total_tokens = sum(cint(usage.get("total_tokens")) for usage in usages)
+		doc.cost_usd = sum(flt(usage.get("cost")) for usage in usages)
 		doc.status = "Review"
 		doc.error_log = None
 		doc.save(ignore_permissions=True)
@@ -137,6 +141,28 @@ def run(extraction_name):
 		failed.save(ignore_permissions=True)
 		frappe.db.commit()
 		publish(extraction_name, "Failed", error=str(exc))
+
+
+def merge_pages(pages, header):
+	"""One result from the results of single pages.
+
+	The first page that has a header value wins. The highest amount wins, because pages can print subtotals.
+	"""
+	amounts = {field["fieldname"] for field in header if field["fieldtype"] == "Currency"}
+	fields, tables = {}, {}
+	for number, data in enumerate(pages, start=1):
+		data = data if isinstance(data, dict) else {}
+		for item in data.get("fields") or []:
+			name = item.get("fieldname") if isinstance(item, dict) else None
+			if not name or item.get("value") in (None, ""):
+				continue
+			if name not in fields or (name in amounts and flt(item["value"]) > flt(fields[name]["value"])):
+				fields[name] = {**item, "page": number}
+		for table, rows in (data.get("tables") or {}).items():
+			tables.setdefault(table, []).extend(
+				{**row, "page": number} for row in rows or [] if isinstance(row, dict)
+			)
+	return {"fields": list(fields.values()), "tables": tables}
 
 
 def result_to_rows(data, header):

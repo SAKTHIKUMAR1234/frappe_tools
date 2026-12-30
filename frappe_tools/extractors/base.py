@@ -16,6 +16,9 @@ class ExtractionPlugin:
 	system = "ERPNext"
 	target_doctype = None
 
+	# A model can stop early in a long table without an error. Set this for documents with many rows.
+	one_page_per_request = False
+
 	def __init__(self, target_doctype=None):
 		if target_doctype:
 			self.target_doctype = target_doctype
