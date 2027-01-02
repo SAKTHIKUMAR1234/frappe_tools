@@ -70,19 +70,25 @@ def file_to_image_part(file_ref):
 	return {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}}
 
 
-def _read_file(file_url):
+def _get_file_doc(file_url):
+	"""The File of this url, or None.
+
+	A frappe_s3_integration proxy url names its File. Look that one up first: when Frappe
+	attaches the same url again, it makes a copy of the File without the S3 key.
+	"""
+	if "/api/method/frappe_s3_integration" in (file_url or ""):
+		file_ids = re.findall(r"[?&]file_id=([^&#]+)", file_url)
+		if file_ids and frappe.db.exists("File", file_ids[-1]):
+			return frappe.get_doc("File", file_ids[-1])
+
 	file_name = frappe.db.get_value("File", {"file_url": file_url}, "name")
-	file_doc = frappe.get_doc("File", file_name) if file_name else None
+	return frappe.get_doc("File", file_name) if file_name else None
 
-	# S3-backed files (frappe_s3_integration rewrites file_url to a proxy URL
-	# that core File.get_content() rejects, and the local copy may be gone).
-	if file_doc is None and "/api/method/frappe_s3_integration" in (file_url or ""):
-		from urllib.parse import parse_qs, urlparse
 
-		file_id = parse_qs(urlparse(file_url).query).get("file_id", [None])[0]
-		if file_id:
-			file_doc = frappe.get_doc("File", file_id)
+def _read_file(file_url):
+	file_doc = _get_file_doc(file_url)
 
+	# The bytes of S3-backed files are on S3; the local copy may be gone.
 	if file_doc is not None and _is_s3_file(file_doc):
 		from frappe_s3_integration.s3_core import getS3Connection
 
