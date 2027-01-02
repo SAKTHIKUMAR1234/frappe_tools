@@ -5,6 +5,7 @@ from unittest.mock import MagicMock, patch
 
 import frappe
 from frappe_tools.extractors.pipeline import file_to_data_url
+from frappe_tools.i2a.extract import _get_file_doc
 
 
 class TestPageReader(TestCase):
@@ -29,3 +30,24 @@ class TestPageReader(TestCase):
 
     def test_image_data_url_passes_through(self):
         self.assertEqual(file_to_data_url('data:image/jpeg;base64,YQ=='), 'data:image/jpeg;base64,YQ==')
+
+
+class TestFileOfUrl(TestCase):
+    """Frappe attaches a page again as a copy of its File, with the same url but without the S3 key."""
+    url = '/api/method/frappe_s3_integration.s3_core.serve_file/250 LOTUS & SONS -12  a1b2c3.jpg?file_id=ORIGINAL'
+
+    def find(self, url, original_exists=True):
+        db = MagicMock()
+        db.exists.return_value = original_exists
+        db.get_value.return_value = 'COPY'
+        with patch.object(frappe, 'db', db), patch.object(frappe, 'get_doc', side_effect=lambda doctype, name: name):
+            return _get_file_doc(url)
+
+    def test_proxy_url_reads_the_file_it_names(self):
+        self.assertEqual(self.find(self.url), 'ORIGINAL')
+
+    def test_proxy_url_of_a_deleted_file_uses_the_copy(self):
+        self.assertEqual(self.find(self.url, original_exists=False), 'COPY')
+
+    def test_plain_url_uses_the_url(self):
+        self.assertEqual(self.find('/private/files/page.png?file_id=ORIGINAL'), 'COPY')
